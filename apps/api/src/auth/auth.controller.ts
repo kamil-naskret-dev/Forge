@@ -16,11 +16,11 @@ import { AuthGuard } from '@nestjs/passport';
 import type { User } from '@prisma/client';
 import type { CookieOptions, Request, Response } from 'express';
 import ms, { type StringValue } from 'ms';
-import type { Env } from '../config/index.js';
-import { CurrentUser, Public } from '../common/decorators/index.js';
-import { AuthService } from './auth.service.js';
-import { LoginDto } from './dto/login.dto.js';
-import { RegisterDto } from './dto/register.dto.js';
+import type { Env } from '../config/index';
+import { CurrentUser, Public } from '../common/decorators/index';
+import { AuthService } from './auth.service';
+import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 
 const REFRESH_COOKIE = 'refresh_token';
 

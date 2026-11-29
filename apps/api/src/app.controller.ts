@@ -1,5 +1,5 @@
 import { Controller, Get, Redirect } from '@nestjs/common';
-import { Public } from './common/decorators/index.js';
+import { Public } from './common/decorators/index';
 
 @Controller()
 export class AppController {

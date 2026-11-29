@@ -5,11 +5,11 @@ import type { User } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import ms, { type StringValue } from 'ms';
-import type { Env } from '../config/index.js';
-import { PrismaService } from '../prisma/index.js';
-import type { LoginDto } from './dto/login.dto.js';
-import type { RegisterDto } from './dto/register.dto.js';
-import type { JwtPayload } from './strategies/jwt.strategy.js';
+import type { Env } from '../config/index';
+import { PrismaService } from '../prisma/index';
+import type { LoginDto } from './dto/login.dto';
+import type { RegisterDto } from './dto/register.dto';
+import type { JwtPayload } from './strategies/jwt.strategy';
 
 export interface GoogleProfile {
   googleId: string;

@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import type { User } from '@prisma/client';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import type { Env } from '../../config/index.js';
-import { PrismaService } from '../../prisma/index.js';
+import type { Env } from '../../config/index';
+import { PrismaService } from '../../prisma/index';
 
 export interface JwtPayload {
   sub: string;
