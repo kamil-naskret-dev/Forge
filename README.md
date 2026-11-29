@@ -1,5 +1,10 @@
 # Forge
 
+[![CI](https://github.com/kamil-naskret-dev/Forge/actions/workflows/ci.yml/badge.svg)](https://github.com/kamil-naskret-dev/Forge/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/kamil-naskret-dev/Forge/branch/main/graph/badge.svg)](https://codecov.io/gh/kamil-naskret-dev/Forge)
+[![Release](https://github.com/kamil-naskret-dev/Forge/actions/workflows/release.yml/badge.svg)](https://github.com/kamil-naskret-dev/Forge/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > Real-time collaborative code editor — like Google Docs, but for code.
 
 Multiple developers can edit the same file simultaneously with live cursor presence, instant sync, AI assistance, and shared code execution. Built as a portfolio project demonstrating production-grade distributed systems architecture.

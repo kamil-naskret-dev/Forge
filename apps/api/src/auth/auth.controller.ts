@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
+import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import type { User } from '@prisma/client';
 import type { CookieOptions, Request, Response } from 'express';
 import ms, { type StringValue } from 'ms';
@@ -24,6 +25,7 @@ import { RegisterDto } from './dto/register.dto';
 
 const REFRESH_COOKIE = 'refresh_token';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   private readonly cookieOptions: CookieOptions;
@@ -121,6 +123,8 @@ export class AuthController {
     return { url: `${frontendUrl}/auth/callback?accessToken=${accessToken}` };
   }
 
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get current authenticated user' })
   @Get('me')
   me(@CurrentUser() user: User): Omit<User, 'passwordHash'> {
     const { passwordHash: _, ...safe } = user;

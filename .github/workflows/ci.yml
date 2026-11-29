@@ -54,8 +54,15 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate -w @forge/api
 
-      - name: Run tests
-        run: npm run test
+      - name: Run tests with coverage
+        run: npm run test:cov -w @forge/api
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: apps/api/coverage
+          flags: unit
 
   test-e2e:
     name: E2E Tests
@@ -93,6 +100,9 @@ jobs:
       NODE_ENV: test
       PORT: 3001
       FRONTEND_URL: http://localhost:5173
+      GOOGLE_CLIENT_ID: ci-dummy-google-client-id
+      GOOGLE_CLIENT_SECRET: ci-dummy-google-client-secret
+      GOOGLE_CALLBACK_URL: http://localhost:3001/auth/google/callback
 
     steps:
       - uses: actions/checkout@v4
@@ -111,22 +121,8 @@ jobs:
       - name: Run migrations
         run: npm run db:migrate:prod -w @forge/api
 
-      - name: Build
-        run: npm run build
-
       - name: Run E2E tests
         run: npm run test:e2e
-        env:
-          DATABASE_URL: postgresql://forge:forge_secret@localhost:5432/forge_test
-          REDIS_URL: redis://localhost:6379
-          JWT_ACCESS_SECRET: ci-access-secret-minimum-32-characters-long
-          JWT_REFRESH_SECRET: ci-refresh-secret-minimum-32-characters-long
-          NODE_ENV: test
-          PORT: 3001
-          FRONTEND_URL: http://localhost:5173
-          GOOGLE_CLIENT_ID: ci-dummy-google-client-id
-          GOOGLE_CLIENT_SECRET: ci-dummy-google-client-secret
-          GOOGLE_CALLBACK_URL: http://localhost:3001/auth/google/callback
 
   build:
     name: Production Build
