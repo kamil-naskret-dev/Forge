@@ -73,48 +73,46 @@ export class AuthService {
   }
 
   async refresh(rawRefreshToken: string): Promise<AuthResult> {
-    const tokens = await this.prisma.refreshToken.findMany({
-      where: { revoked: false, expiresAt: { gt: new Date() } },
+    const [selector, verifier] = this.splitToken(rawRefreshToken);
+
+    const token = await this.prisma.refreshToken.findUnique({
+      where: { selector },
       include: { user: true },
     });
 
-    let matched: (typeof tokens)[number] | undefined;
-
-    for (const token of tokens) {
-      const ok = await bcrypt.compare(rawRefreshToken, token.tokenHash);
-      if (ok) {
-        matched = token;
-        break;
-      }
+    if (!token || token.revoked || token.expiresAt < new Date()) {
+      throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    if (!matched) {
+    const valid = await bcrypt.compare(verifier, token.tokenHash);
+    if (!valid) {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
     await this.prisma.refreshToken.update({
-      where: { id: matched.id },
+      where: { id: token.id },
       data: { revoked: true },
     });
 
-    return this.issueTokens(matched.user);
+    return this.issueTokens(token.user);
   }
 
   async logout(userId: string, rawRefreshToken: string): Promise<void> {
-    const tokens = await this.prisma.refreshToken.findMany({
-      where: { userId, revoked: false },
+    const [selector, verifier] = this.splitToken(rawRefreshToken);
+
+    const token = await this.prisma.refreshToken.findUnique({
+      where: { selector },
     });
 
-    for (const token of tokens) {
-      const ok = await bcrypt.compare(rawRefreshToken, token.tokenHash);
-      if (ok) {
-        await this.prisma.refreshToken.update({
-          where: { id: token.id },
-          data: { revoked: true },
-        });
-        return;
-      }
-    }
+    if (!token || token.userId !== userId || token.revoked) return;
+
+    const valid = await bcrypt.compare(verifier, token.tokenHash);
+    if (!valid) return;
+
+    await this.prisma.refreshToken.update({
+      where: { id: token.id },
+      data: { revoked: true },
+    });
   }
 
   async findOrCreateGoogleUser(profile: GoogleProfile): Promise<User> {
@@ -158,17 +156,25 @@ export class AuthService {
   async issueTokens(user: User): Promise<AuthResult> {
     const accessToken = this.signAccessToken(user);
 
-    const rawToken = randomBytes(40).toString('hex');
-    const tokenHash = await bcrypt.hash(rawToken, 10);
+    const selector = randomBytes(16).toString('hex'); // 32 chars — public lookup key
+    const verifier = randomBytes(32).toString('hex'); // 64 chars — secret, stored as hash
+    const tokenHash = await bcrypt.hash(verifier, 10);
 
     const expiresInStr = this.config.get('JWT_REFRESH_EXPIRES_IN', { infer: true });
     const expiresAt = new Date(Date.now() + ms(expiresInStr as StringValue));
 
     await this.prisma.refreshToken.create({
-      data: { userId: user.id, tokenHash, expiresAt },
+      data: { userId: user.id, selector, tokenHash, expiresAt },
     });
 
-    return { accessToken, refreshToken: rawToken };
+    return { accessToken, refreshToken: `${selector}.${verifier}` };
+  }
+
+  /** Split "selector.verifier" token into its two parts */
+  private splitToken(raw: string): [string, string] {
+    const dot = raw.indexOf('.');
+    if (dot === -1) throw new UnauthorizedException('Invalid refresh token format');
+    return [raw.slice(0, dot), raw.slice(dot + 1)];
   }
 
   private signAccessToken(user: User): string {
