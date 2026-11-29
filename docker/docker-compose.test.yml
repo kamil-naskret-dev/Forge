@@ -1,0 +1,26 @@
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: forge_postgres_test
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_DB: forge_test
+      POSTGRES_USER: forge
+      POSTGRES_PASSWORD: forge_secret
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U forge -d forge_test']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: forge_redis_test
+    ports:
+      - '6380:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 5s
+      retries: 5

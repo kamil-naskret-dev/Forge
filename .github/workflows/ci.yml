@@ -54,8 +54,15 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate -w @forge/api
 
-      - name: Run tests
-        run: npm run test
+      - name: Run tests with coverage
+        run: npm run test:cov
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          directory: apps/api/coverage
+          flags: unit
 
   test-e2e:
     name: E2E Tests
