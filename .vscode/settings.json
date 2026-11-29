@@ -13,5 +13,6 @@
     "**/dist": true,
     "**/.turbo": true,
     "**/coverage": true
-  }
+  },
+  "js/ts.tsdk.path": "node_modules/typescript/lib"
 }
