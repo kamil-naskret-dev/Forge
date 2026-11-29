@@ -36,12 +36,21 @@ async function bootstrap() {
     .setTitle('Forge API')
     .setDescription('Real-time collaborative code editor API')
     .setVersion('1.0')
-    .addBearerAuth()
+    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'access-token')
     .addCookieAuth('refresh_token')
+    .addTag('auth', 'Authentication & session management')
+    .addTag('rooms', 'Room CRUD & membership')
+    .addTag('files', 'File tree operations')
+    .addTag('execution', 'Code execution via Judge0')
+    .addTag('ai', 'AI assistant (streaming)')
+    .addTag('chat', 'Real-time chat')
+    .addTag('snapshots', 'Session snapshots & history')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api/docs', app, document);
+  SwaggerModule.setup('api/docs', app, document, {
+    swaggerOptions: { persistAuthorization: true },
+  });
 
   const port = config.get('PORT', { infer: true });
   await app.listen(port);
