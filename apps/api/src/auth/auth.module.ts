@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -8,13 +8,19 @@ import { AuthService } from './auth.service';
 import { GoogleStrategy } from './strategies/google.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
+const googleOAuthEnabled = Boolean(process.env['GOOGLE_CLIENT_ID']);
+
+if (!googleOAuthEnabled) {
+  Logger.warn('Google OAuth disabled — GOOGLE_CLIENT_ID not set', 'AuthModule');
+}
+
 @Module({
   imports: [PassportModule, JwtModule.register({})],
   controllers: [AuthController],
   providers: [
     AuthService,
     JwtStrategy,
-    GoogleStrategy,
+    ...(googleOAuthEnabled ? [GoogleStrategy] : []),
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,

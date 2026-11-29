@@ -3,7 +3,6 @@ import { type INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { type App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
-import { GoogleStrategy } from '../src/auth/strategies/google.strategy';
 
 describe('App (e2e)', () => {
   let app: INestApplication<App>;
@@ -11,10 +10,7 @@ describe('App (e2e)', () => {
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    })
-      .overrideProvider(GoogleStrategy)
-      .useValue({ validate: jest.fn() })
-      .compile();
+    }).compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
