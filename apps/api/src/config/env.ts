@@ -27,7 +27,11 @@ const envSchema = z.object({
   JUDGE0_API_URL: z.url().optional(),
   JUDGE0_API_KEY: z.string().optional(),
 
-  // Anthropic
+  // AI provider
+  AI_PROVIDER: z.enum(['ollama', 'groq', 'claude']).default('ollama'),
+  AI_MODEL: z.string().default('llama3.2'),
+  GROQ_API_KEY: z.string().optional(),
+  OLLAMA_BASE_URL: z.url().default('http://localhost:11434'),
   ANTHROPIC_API_KEY: z.string().startsWith('sk-ant-').optional(),
 });
 

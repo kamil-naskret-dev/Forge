@@ -1,1 +1,1 @@
-export {};
+export { LoggingInterceptor } from './logging.interceptor';
