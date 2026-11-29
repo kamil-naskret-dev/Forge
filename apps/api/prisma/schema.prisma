@@ -68,7 +68,8 @@ model User {
 
 model RefreshToken {
   id        String   @id @default(cuid())
-  tokenHash String   @unique
+  selector  String   @unique // public lookup key — safe to store in cookie
+  tokenHash String   // hash of the secret verifier — never leaves the server
   userId    String
   expiresAt DateTime
   revoked   Boolean  @default(false)
